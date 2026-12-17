@@ -3,12 +3,15 @@
 Turn Python records into spreadsheet keystrokes. Define the columns once, then
 preview the exact keys before sending anything to a desktop application.
 
+![siftr types item names into A and quantities into C, preserving existing categories in B.](https://raw.githubusercontent.com/keswel/siftr/main/docs/inventory.gif)
+
 ## Preview two inventory rows
 
-Use Python 3.10 or later. From a checkout, run the following commands.
+Use Python 3.10 or later. This preview records the keystrokes without
+typing into any open window.
 
 ```sh
-python -m pip install .
+python -m pip install siftr
 python -m siftr.example
 ```
 
@@ -38,8 +41,8 @@ the value and presses Tab. Use `tab=False` to stay in the cell.
 A formatter such as `Field("price", fmt=lambda value, row: f"{value:.2f}")`
 can use the whole record.
 
-Each row ends with Enter. Set `end=None` to omit it, or use
-`end=NextRow(back=2)` to send two Shift+Tab combinations after Enter.
+Each row ends with Enter. Set `end=None` to omit it, or import `NextRow`
+from `siftr` and use `end=NextRow(back=2)` to send two Shift+Tab combinations after Enter.
 Check how your spreadsheet moves the selection when you press Enter.
 
 The layout prepares the whole batch in memory before typing. A missing key
@@ -48,8 +51,8 @@ Split large inputs into smaller batches.
 
 ## Use a desktop keyboard
 
-Install the optional adapter with `python -m pip install ".[keyboard]"`
-from the checkout. Import `DesktopKeyboard` from `siftr.desktop` and pass
+Install the optional adapter with `python -m pip install "siftr[keyboard]"`.
+Import `DesktopKeyboard` from `siftr.desktop` and pass
 `DesktopKeyboard()` to `layout.write` when your target cell has focus.
 
 **Desktop input goes to whichever window has focus.** The adapter does
@@ -73,15 +76,20 @@ inventory.write(keyboard, delay=0)
 print(keyboard.events)
 ```
 
-Run the tests with `python -m unittest discover -s tests` after installation.
-
 ## Queue a CSV for Excel on Windows
 
-Install the keyboard extra from this checkout. Use a UTF-8 CSV with
-`item,quantity` headers. Preview it before enabling hotkeys.
+Save the following rows as a UTF-8 file named `stock.csv`.
+
+```csv
+item,quantity
+Pencil,12
+Notebook,3
+```
+
+Install the keyboard extra and preview the file before enabling hotkeys.
 
 ```sh
-python -m pip install ".[keyboard]"
+python -m pip install "siftr[keyboard]>=0.2.0"
 python -m siftr.example stock.csv
 python -m siftr.example stock.csv --excel "Stock.xlsx"
 ```
@@ -148,9 +156,29 @@ A plugin can describe editable data with
 Set `tables` to a tuple of these declarations. Each declaration describes
 the schema and allowed choices. Storage and editing belong to the application.
 
-## Verify desktop behavior
+## Test a local checkout
+
+From the repository root, install with `python -m pip install -e .`.
+For desktop input, use `python -m pip install -e ".[keyboard]"` instead.
+Run `python -m unittest discover -s tests` to check the installation.
+To rebuild the animated preview, install Pillow
+with `python -m pip install Pillow` and run `python tools/render-demo.py`.
+
+### Verify desktop behavior
 
 On Windows, run `python tools/check-windows.py` on an unlocked desktop.
 Run `tools/check-excel.ps1` from PowerShell with desktop Excel installed.
 It opens a temporary workbook, targets that worksheet with recorded events,
 checks the values and selection, and closes without saving.
+
+## Observe completed rows
+
+Pass a callable as `PasteQueue(layout, on_pasted=record_completion)`.
+The queue calls it once per completed row, after the last key release.
+The callback receives the original record. Keep it short and handle storage
+errors in the callback. A failed keystroke leaves the incomplete row queued.
+
+For a Qt desktop, install `siftr[keyboard,qt]`. Create a
+`siftr.qt_overlay.Preview` on the Qt application thread, assign it to
+`queue.overlay`, and pass `show_overlay=False` to `listen`. The preview
+receives worker updates through queued signals without taking keyboard focus.

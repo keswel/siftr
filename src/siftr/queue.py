@@ -35,8 +35,17 @@ class QueueMessages:
 class PasteQueue:
     """Take one snapshot per paste. Rows added during playback stay queued."""
 
-    def __init__(self, layout: Layout, *, preview=summary, report=print, messages=None):
+    def __init__(
+        self,
+        layout: Layout,
+        *,
+        preview=summary,
+        report=print,
+        messages=None,
+        on_pasted=None,
+    ):
         self.layout = layout
+        self.on_pasted = on_pasted
         self.preview = preview
         self.messages = messages or QueueMessages()
         self.report = report
@@ -117,6 +126,8 @@ class PasteQueue:
                         plan, keyboard, delay=delay, release_modifiers=completed == 0
                     )
                     completed += 1
+                    if self.on_pasted is not None:
+                        self.on_pasted(batch[completed - 1])
             if self.overlay:
                 self.overlay.update_text(self.messages.done(completed))
             return completed

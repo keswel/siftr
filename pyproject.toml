@@ -23,6 +23,7 @@ Issues = "https://github.com/keswel/siftr/issues"
 
 [project.optional-dependencies]
 keyboard = ["pynput>=1.7.7,<2"]
+qt = ["PySide6-Essentials>=6.6,<7"]
 
 [tool.hatch.build.targets.sdist]
 include = ["/src/siftr/*.py", "/tests/*.py", "/README.md", "/pyproject.toml", "/LICENSE"]

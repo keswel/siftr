@@ -225,3 +225,15 @@ class FailureTests(TestCase):
         self.assertIn("wrong window", q.report.call_args.args[0])
         self.assertIn("plugin bug", log.output[0])
         self.assertEqual(len(q), 0)
+
+    def test_completion_hook_runs_only_after_a_complete_row(self):
+        seen = []
+        q = PasteQueue(Layout(Field("id")), on_pasted=seen.append)
+        q.enqueue({"id": "a"})
+        q.enqueue({"id": "b"})
+        keyboard = Mock()
+        keyboard.type.side_effect = [None, OSError()]
+        with self.assertRaises(OSError):
+            q.paste(keyboard, delay=0)
+        self.assertEqual(seen, [{"id": "a"}])
+        self.assertEqual(q.snapshot(), ({"id": "b"},))
