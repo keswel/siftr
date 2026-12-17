@@ -74,3 +74,83 @@ print(keyboard.events)
 ```
 
 Run the tests with `python -m unittest discover -s tests` after installation.
+
+## Queue a CSV for Excel on Windows
+
+Install the keyboard extra from this checkout. Use a UTF-8 CSV with
+`item,quantity` headers. Preview it before enabling hotkeys.
+
+```sh
+python -m pip install ".[keyboard]"
+python -m siftr.example stock.csv
+python -m siftr.example stock.csv --excel "Stock.xlsx"
+```
+
+Open the target workbook in desktop Excel. Select the first empty cell
+in column A. Hold left Ctrl to preview the queue. Press left Shift while
+holding left Ctrl to paste. Left Ctrl + left Alt + Backspace clears the queue.
+Return to the terminal and press Enter to stop listening.
+
+The example checks the Excel window class and a case-insensitive part of
+the title. Use a unique workbook name. The check cannot verify which sheet
+or cell you selected. If focus changes during a paste, check the current row
+before retrying. The queue keeps the unfinished row and those that follow.
+Physical keyboard input is blocked during playback.
+
+## Fill one form at a time
+
+Run `python -m siftr.forms_example` and enter `R1 R2 R1`. Choose whether to
+keep the repeated ticket. The example previews two or three independent
+forms and leaves submission to the operator.
+
+Use `Layout(..., end=None)` for this pattern. Each call to `PasteQueue.paste`
+takes one record when the layout has no row terminator. With a `NextRow`
+terminator, it takes all rows available when the paste starts.
+
+## Connect an ID-based data source
+
+Implement `Plugin.fetch(record_id, session)` and set the layout. The plugin
+can override `login(ui)` and use `ui.ask(prompt, secret=True)` for a password.
+Use `checks.repeated` for identifiers. Add `checks.outside_sequence` only for
+decimal sequences. Review the list before fetching any records.
+
+```python
+from siftr import BatchRunner, PasteQueue, TerminalUI
+from siftr.forms_example import Repairs
+from siftr.testing import RecordingKeyboard
+
+plugin = Repairs()
+ui = TerminalUI()
+queue = PasteQueue(plugin.layout, report=ui.report)
+runner = BatchRunner(plugin, ui, plugin.login(ui), queue)
+accepted = plugin.review(["R1", "R2"], ui)
+if accepted:
+    runner.run(accepted)
+    while queue:
+        keyboard = RecordingKeyboard()
+        queue.paste(keyboard, delay=0)
+        print(keyboard.events)
+```
+
+Raise `SessionExpired` to request a fresh session. The runner retries that
+record once. Returning `None` from `renew` stops the rest of the batch.
+Use `prepare_record(record, flagged, ui)` to enrich a record or return
+`None` to skip it. The runner leaves previously queued rows intact.
+
+For a Windows application, wrap your input loop in
+`with listen(queue, target=WindowTarget("Work orders")):` after importing
+`listen` and `WindowTarget` from `siftr`. Always specify a target for live
+input. Only the Windows listener needs Tk and the keyboard extra.
+Tests and recording work without a desktop.
+
+A plugin can describe editable data with
+`Table("parts", columns=["sku", "kind"], key="sku", choices={"kind": ["tool", "supply"]})`.
+Set `tables` to a tuple of these declarations. Each declaration describes
+the schema and allowed choices. Storage and editing belong to the application.
+
+## Verify desktop behavior
+
+On Windows, run `python tools/check-windows.py` on an unlocked desktop.
+Run `tools/check-excel.ps1` from PowerShell with desktop Excel installed.
+It opens a temporary workbook, targets that worksheet with recorded events,
+checks the values and selection, and closes without saving.
