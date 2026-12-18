@@ -52,6 +52,11 @@ jobs:
           python -m pip install --no-index --find-links dist --only-binary=:all: siftr
       - run: python -m unittest discover -s tests -v
       - run: python -m siftr.example
+      - name: Exercise desktop and PDF imports
+        if: matrix.os == 'windows-latest' && matrix.python == '3.10'
+        run: |
+          python -m pip install PySide6-Essentials pypdf
+          python -m unittest discover -s tests -v
 
   publish:
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')

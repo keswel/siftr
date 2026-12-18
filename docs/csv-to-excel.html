@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Map a CSV to Excel | siftr</title>
+<meta name="description" content="Put items in A and quantities in C. Leave the category in B untouched.">
+<link rel="canonical" href="https://keswel.github.io/siftr/csv-to-excel.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Map a CSV to Excel | siftr">
+<meta property="og:description" content="Put items in A and quantities in C. Leave the category in B untouched.">
+<meta property="og:url" content="https://keswel.github.io/siftr/csv-to-excel.html">
+<meta property="og:image" content="https://keswel.github.io/siftr/inventory.gif">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header id="header"><nav><a class="brand" href="index.html">siftr</a><a href="index.html#guides">Guides</a><a href="index.html#compare">Compare</a><a href="https://github.com/keswel/siftr">GitHub ↗</a><div class="search"><input aria-label="Search documentation" placeholder="Search docs" type="search" autocomplete="off" aria-controls="hits"><div id="hits" aria-live="polite"></div></div></nav></header>
+<main class="article">
+<p class="eyebrow">Desktop guide</p>
+<h1>Map a CSV to Excel</h1><p class="lead">Put items in A and quantities in C. Leave the category in B untouched.</p>
+<h2>1. Set up a practice sheet</h2><p><a class="button" href="https://github.com/keswel/siftr/releases/download/v0.3.0/siftr-windows.zip">Download for Windows ↓</a></p><p>Extract the ZIP and launch siftr. <a href="stock.csv" download>Download stock.csv</a> and open a blank workbook in desktop Excel. Save it as <code>Stock.xlsx</code>. Type Stationery in B1 and Paper in B2.</p>
+<h2>2. Assign the destination positions</h2><p>Choose <strong>Open CSV</strong> and select stock.csv. Double-click a table cell to correct a value. Choose <strong>Excel rows</strong> and use the following positions.</p>
+<table><tr><th>Source</th><th>Position</th><th>Destination</th></tr><tr><td>item</td><td>1</td><td>A</td></tr><tr><td>Leave a gap</td><td>2</td><td>B stays intact</td></tr><tr><td>quantity</td><td>3</td><td>C</td></tr></table>
+<p>Positions start at the selected cell. Assign 1 and 3 only. Set an unwanted source field to 0 to omit it. The gap adds a second Tab after the item.</p>
+<h2>3. Check the keys and paste</h2><p>Start at A1 in Excel. In siftr, enter <code>Stock.xlsx</code> as the target title. Use <strong>Save mapping</strong> to reuse the layout later with <strong>Load mapping</strong>. Choose <strong>Preview</strong>. The preview shows the first pending row. Look for two Tab presses between Pencil and 12. Here is the sequence for both rows.</p>
+<pre>Pencil  ⇥  ⇥  12  ↵
+Notebook  ⇥  ⇥  3  ↵</pre>
+<p>Click <strong>Arm hotkeys</strong>. Switch to the target window, select the starting field, and press <kbd>Left Ctrl</kbd> + <kbd>Left Shift</kbd>. Press <kbd>Esc</kbd> to interrupt playback. Wait until both rows finish. Return to siftr and click <strong>Disarm</strong>.</p>
+<img src="inventory.gif" width="1000" height="366" alt="Pencil and Notebook enter column A. Their quantities enter C."><h2>4. Check the result</h2><p>A1 and A2 should read Pencil and Notebook. C1 and C2 should contain 12 and 3. The category names in B should still be there.</p>
+<aside>The title check cannot tell which sheet or cell you selected. If focus moves, inspect the last row before retrying. Use trusted data because Excel can interpret text as formulas.</aside>
+<div class="actions"><a class="button" href="https://github.com/keswel/siftr/releases/download/v0.3.0/siftr-windows.zip">Download for Windows ↓</a><a href="index.html#guides">All guides →</a></div></main>
+<footer id="footer"><nav><a class="brand" href="index.html">siftr</a><a href="case-study.html">Case study</a><a href="https://pypi.org/project/siftr/">Python package</a><a href="https://github.com/keswel/siftr/issues">Report an issue</a><a href="https://github.com/keswel/siftr">GitHub ↗</a></nav></footer>
+<script src="site.js"></script>
+</body></html>

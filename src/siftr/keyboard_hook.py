@@ -54,12 +54,14 @@ _user32.GetAsyncKeyState.argtypes = [ctypes.c_int]
 _user32.GetAsyncKeyState.restype = ctypes.c_short
 
 _VK_BACK = 0x08
+_VK_ESCAPE = 0x1B
 _VK_LCONTROL = 0xA2
 # Left Alt only: Right Alt is AltGr on many layouts, which Windows reports as Ctrl + Alt.
 _VK_LMENU = 0xA4
 _KEY_DOWN_MSGS = (0x0100, 0x0104)  # WM_KEYDOWN, WM_SYSKEYDOWN (Alt held)
 
 _input_block_active = threading.Event()
+_cancelled = threading.Event()
 _block_lock = threading.Lock()
 _block_depth = 0
 
@@ -78,6 +80,8 @@ _user32.PostThreadMessageW.restype = wintypes.BOOL
 def input_blocked():
     global _block_depth
     with _block_lock:
+        if not _block_depth:
+            _cancelled.clear()
         _block_depth += 1
         _input_block_active.set()
     try:
@@ -87,6 +91,10 @@ def input_blocked():
             _block_depth -= 1
             if not _block_depth:
                 _input_block_active.clear()
+
+
+def cancelled():
+    return _cancelled.is_set()
 
 
 def _held(vk):
@@ -112,17 +120,23 @@ _MODIFIERS = {_VK_LCONTROL: "ctrl_l", 0xA0: "shift_l"}
 def _make_proc(on_clear, on_press=None, on_release=None):
 
     swallowing_backspace = False
+    swallowing_escape = False
 
     def _on_clear_hotkey():
         _mask_alt()
         on_clear()
 
     def _proc(nCode, wParam, lParam):
-        nonlocal swallowing_backspace
+        nonlocal swallowing_backspace, swallowing_escape
         if nCode == _HC_ACTION:
             kb = ctypes.cast(lParam, ctypes.POINTER(_KBDLLHOOKSTRUCT)).contents
             if not (kb.flags & _LLKHF_INJECTED):
                 blocked = _input_block_active.is_set()
+                if kb.vkCode == _VK_ESCAPE and (blocked or swallowing_escape):
+                    swallowing_escape = wParam in _KEY_DOWN_MSGS
+                    if swallowing_escape and blocked:
+                        _cancelled.set()
+                    return _SWALLOW
                 key = _MODIFIERS.get(kb.vkCode)
                 if key:
                     if wParam in _KEY_DOWN_MSGS:

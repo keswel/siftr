@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CSV and invoice data entry for Windows | siftr</title>
+<meta name="description" content="Review CSV rows or invoice fields, then type into desktop Excel or a form with a hotkey. Download siftr for Windows.">
+<link rel="canonical" href="https://keswel.github.io/siftr/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CSV and invoice data entry for Windows | siftr">
+<meta property="og:description" content="Review CSV rows or invoice fields, then type into desktop Excel or a form with a hotkey. Download siftr for Windows.">
+<meta property="og:url" content="https://keswel.github.io/siftr/">
+<meta property="og:image" content="https://keswel.github.io/siftr/inventory.gif">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header id="header"><nav><a class="brand" href="index.html">siftr</a><a href="index.html#guides">Guides</a><a href="index.html#compare">Compare</a><a href="https://github.com/keswel/siftr">GitHub ↗</a><div class="search"><input aria-label="Search documentation" placeholder="Search docs" type="search" autocomplete="off" aria-controls="hits"><div id="hits" aria-live="polite"></div></div></nav></header>
+<main class="wrap">
+<div class="hero">
+<div><p class="eyebrow">Windows desktop · v0.3.0</p><h1>Type your data into the right fields.</h1><p class="lead">Open a CSV or invoice PDF. Review the values, choose which columns to skip, and press a hotkey to fill Excel or a form.</p>
+<div class="actions"><a class="button" href="https://github.com/keswel/siftr/releases/download/v0.3.0/siftr-windows.zip">Download for Windows ↓</a><a href="csv-to-excel.html">Try a sample →</a></div></div>
+<figure><img src="inventory.gif" width="1000" height="366" alt="Two inventory records fill columns A and C. Stationery and Paper stay in B."><figcaption>Two Tab presses move from A to C. <a href="case-study.html">See how the example works →</a></figcaption></figure></div>
+<section id="guides"><p class="eyebrow">Desktop guides</p><h2>Start with your data</h2><div class="grid"><a class="tile" href="csv-to-excel.html"><b>01 ↗</b><h3>Map a CSV to Excel</h3><p>Put items in A and quantities in C. Leave the category in B untouched.</p></a><a class="tile" href="invoice-pdf.html"><b>02 ↗</b><h3>Review an invoice PDF</h3><p>Check extracted invoice fields against the original PDF before entering them in Excel.</p></a><a class="tile" href="forms.html"><b>03 ↗</b><h3>Fill a form one record at a time</h3><p>Follow the Tab order of a desktop form and keep the final submission in your hands.</p></a></div></section>
+<section id="compare"><p class="eyebrow">Tool comparisons</p><h2>Choose a workflow</h2><div class="grid"><a class="tile" href="pyautogui.html"><b>01 ↗</b><h3>siftr vs PyAutoGUI</h3><p>Compare a spreadsheet mapping with a Python script that moves the mouse or finds buttons on screen.</p></a><a class="tile" href="autohotkey.html"><b>02 ↗</b><h3>siftr vs AutoHotkey</h3><p>Choose between an editable data queue and custom Windows shortcuts.</p></a><a class="tile" href="power-automate.html"><b>03 ↗</b><h3>siftr vs Power Automate</h3><p>Compare hands-on data entry with a desktop flow that coordinates several applications.</p></a></div></section>
+<section><p class="eyebrow">For Python developers</p><h2>Preview the keys in a terminal</h2><p>The sample prints each character and navigation key without typing in a window.</p><pre>python -m pip install siftr
+python -m siftr.example</pre><a href="https://github.com/keswel/siftr#define-a-layout">Build a custom layout →</a></section></main>
+<footer id="footer"><nav><a class="brand" href="index.html">siftr</a><a href="case-study.html">Case study</a><a href="https://pypi.org/project/siftr/">Python package</a><a href="https://github.com/keswel/siftr/issues">Report an issue</a><a href="https://github.com/keswel/siftr">GitHub ↗</a></nav></footer>
+<script src="site.js"></script>
+</body></html>

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inventory entry with a skipped column | siftr</title>
+  <meta name="description" content="Count the text and navigation events in a reproducible CSV inventory example, and verify that siftr skips the middle column.">
+  <link rel="canonical" href="https://keswel.github.io/siftr/case-study.html">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header id="header"><nav><a class="brand" href="index.html">siftr</a><a href="index.html#guides">Guides</a><a href="index.html#compare">Compare</a><a href="https://github.com/keswel/siftr">GitHub ↗</a><div class="search"><input aria-label="Search documentation" placeholder="Search docs" type="search" autocomplete="off" aria-controls="hits"><div id="hits" aria-live="polite"></div></div></nav></header>
+<main class="article">
+  <p class="eyebrow">Case study</p>
+  <h1>Inventory entry with a skipped column</h1>
+  <p class="lead">A stock count arrives as a CSV with two columns. The destination worksheet has three. How do you put quantities in column C without overwriting the categories in B?</p>
+  <figure>
+    <img src="inventory.gif" alt="Animation of two inventory rows entered into columns A and C while the categories in column B stay in place.">
+    <figcaption>An illustration of the layout. The test below uses synthetic inventory data.</figcaption>
+  </figure>
+  <h2>Map two fields to three columns</h2>
+  <p>Start in A1. Enter the item, press Tab twice to reach C, and enter the quantity. Press Enter to begin the next row. The layout assumes Enter returns to column A after a sequence of Tabs.</p>
+  <pre><code>from siftr import Field, Layout, Skip
+
+layout = Layout(
+    Field("item"),
+    Skip(1),
+    Field("quantity", tab=False),
+)</code></pre>
+  <p><code>Field("item")</code> sends the first Tab. <code>Skip(1)</code> sends the second. If you use the Windows app, choose <strong>Excel rows</strong> and set the destination positions to 1 and 3.</p>
+  <h2>Check the result</h2>
+  <p>The test starts with Stationery in B1 and Paper in B2. It records the inventory plugin's output, replays it against an in-memory grid and checks all six cells, including both existing categories.</p>
+  <table>
+    <thead><tr><th scope="col">Row</th><th scope="col">A &middot; Item</th><th scope="col">B &middot; Existing</th><th scope="col">C &middot; Quantity</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">1</th><td>Pencil</td><td>Stationery</td><td>12</td></tr>
+      <tr><th scope="row">2</th><td>Notebook</td><td>Paper</td><td>3</td></tr>
+    </tbody>
+  </table>
+  <p>The cursor ended in A3. The recording contained <strong>29 events</strong>. The recorder logs each character once and logs a press and release separately for every navigation key. That gives 17 characters and 12 navigation events for four Tabs and two Enters.</p>
+  <p>This measurement covers the layout. It excludes the hotkey and modifier releases that start a desktop paste. It says nothing about typing speed, time saved or how much review a person needs.</p>
+  <h2>Reproduce the recording</h2>
+  <p>With Python 3.10 or later and Git installed, run these commands. No desktop application receives input.</p>
+  <pre><code>git clone --branch v0.3.0 https://github.com/keswel/siftr.git
+cd siftr
+python -m pip install .
+python tools/case_study.py</code></pre>
+  <p>To check whether your version of desktop Excel handles Tab and Enter the same way, run <code>./tools/check-excel.ps1</code> in PowerShell on Windows after setting up the project's <code>.venv</code>. The script uses a temporary workbook and checks the destination values and active cell before closing it without saving.</p>
+  <p><a href="https://github.com/keswel/siftr/blob/main/examples/inventory.csv">See the input CSV</a> &middot; <a href="https://github.com/keswel/siftr/blob/main/tools/case_study.py">Read the test script</a></p>
+</main>
+<footer id="footer"><nav><a class="brand" href="index.html">siftr</a><a href="case-study.html">Case study</a><a href="https://pypi.org/project/siftr/">Python package</a><a href="https://github.com/keswel/siftr/issues">Report an issue</a><a href="https://github.com/keswel/siftr">GitHub ↗</a></nav></footer>
+<script src="site.js"></script>
+</body>
+</html>

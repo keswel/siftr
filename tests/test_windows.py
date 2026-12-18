@@ -57,6 +57,87 @@ class HookTests(unittest.TestCase):
         with self.assertRaises(OSError):
             hook.start(self.cleared.set)
 
+    def test_only_physical_escape_during_playback_cancels(self):
+        self.assertEqual(self.send(0x1B), 0)
+        with hook.input_blocked():
+            self.assertEqual(self.send(0x1B, flags=0x10), 0)
+            self.assertFalse(hook.cancelled())
+            self.assertEqual(self.send(0x1B), 1)
+            self.assertTrue(hook.cancelled())
+        self.assertEqual(self.send(0x1B), 1)
+        self.assertEqual(self.send(0x1B, 0x101), 1)
+        self.assertEqual(self.send(0x1B), 0)
+        with hook.input_blocked():
+            self.assertFalse(hook.cancelled())
+
+    def test_escape_stops_mid_field_and_next_paste_can_retry(self):
+        from siftr import Field, Layout, PasteQueue, listen
+        from siftr.desktop import DesktopKeyboard
+
+        stopped, finished = threading.Event(), threading.Event()
+        messages = []
+
+        def report(message):
+            messages.append(message)
+            stopped.set()
+
+        def complete(row):
+            if row["text"] == "D":
+                finished.set()
+
+        queue = PasteQueue(
+            Layout(Field("text", tab=False)), report=report, on_pasted=complete
+        )
+        for text in ("A", "BC", "D"):
+            queue.enqueue({"text": text})
+
+        typed = []
+
+        def send_char(char):
+            typed.append(char)
+            if typed == ["A", "B"]:
+                self.send(0x1B)
+                self.send(0x1B, 0x101)
+
+        backend = Mock()
+        backend.Key = {
+            name: name
+            for name in (
+                "enter",
+                "alt",
+                "ctrl",
+                "shift",
+                "alt_l",
+                "alt_r",
+                "ctrl_l",
+                "ctrl_r",
+                "shift_l",
+                "shift_r",
+            )
+        }
+        backend.Controller.InvalidCharacterException = ValueError
+        backend.Controller.InvalidKeyException = KeyError
+        backend.Controller.return_value.type.side_effect = send_char
+        with (
+            patch.object(DesktopKeyboard, "require_backend", return_value=backend),
+            patch.object(hook, "start") as start,
+            listen(queue, show_overlay=False, delay=0),
+        ):
+            press = start.call_args.kwargs["on_press"]
+            release = start.call_args.kwargs["on_release"]
+            press("ctrl_l")
+            press("shift_l")
+            self.assertTrue(stopped.wait(2))
+            self.assertIn("Escape", messages[0])
+            self.assertEqual(typed, ["A", "B"])
+            self.assertFalse(hook._input_block_active.is_set())
+            self.assertEqual(queue.snapshot(), ({"text": "BC"}, {"text": "D"}))
+            release("shift_l")
+            press("shift_l")
+            self.assertTrue(finished.wait(2))
+        self.assertEqual(typed, ["A", "B", "B", "C", "D"])
+        self.assertFalse(queue)
+
     def test_stop_unhooks(self):
         quit_event = threading.Event()
         self.win.SetWindowsHookExW.return_value = 23

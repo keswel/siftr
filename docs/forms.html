@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fill a form one record at a time | siftr</title>
+<meta name="description" content="Follow the Tab order of a desktop form and keep the final submission in your hands.">
+<link rel="canonical" href="https://keswel.github.io/siftr/forms.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Fill a form one record at a time | siftr">
+<meta property="og:description" content="Follow the Tab order of a desktop form and keep the final submission in your hands.">
+<meta property="og:url" content="https://keswel.github.io/siftr/forms.html">
+<meta property="og:image" content="https://keswel.github.io/siftr/inventory.gif">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header id="header"><nav><a class="brand" href="index.html">siftr</a><a href="index.html#guides">Guides</a><a href="index.html#compare">Compare</a><a href="https://github.com/keswel/siftr">GitHub ↗</a><div class="search"><input aria-label="Search documentation" placeholder="Search docs" type="search" autocomplete="off" aria-controls="hits"><div id="hits" aria-live="polite"></div></div></nav></header>
+<main class="article">
+<p class="eyebrow">Desktop guide</p>
+<h1>Fill a form one record at a time</h1><p class="lead">Follow the Tab order of a desktop form and keep the final submission in your hands.</p>
+<h2>1. Find the Tab order</h2><p>Use a practice form. Click the first input and press Tab through the fields. Write down every stop, including buttons and checkboxes. Confirm that moving through the form does not submit it.</p>
+<h2>2. Prepare a sample CSV</h2><p>Save these lines as <code>tickets.csv</code>. Choose <strong>Open CSV</strong> and review the editable table.</p>
+<pre>ticket,device,issue
+R1,Printer,Paper jam
+R2,Monitor,No signal</pre>
+<h2>3. Match fields to positions</h2><p>Choose <strong>Form</strong> mode. If the stops are Ticket, Owner, Device and Issue, assign ticket to 1, device to 3 and issue to 4. The gap skips Owner. Enter a unique part of the form window title.</p>
+<h2>4. Fill and review each record</h2><p>Use <strong>Preview</strong> to check the Tab sequence and confirm there is no final Enter. Click <strong>Arm hotkeys</strong>. Switch to the target window, select the starting field, and press <kbd>Left Ctrl</kbd> + <kbd>Left Shift</kbd>. Press <kbd>Esc</kbd> to interrupt playback.</p>
+<p>Check R1 and submit it yourself. Open a fresh form and focus the first field before pressing the shortcut for R2. Click <strong>Disarm</strong> when finished.</p>
+<aside>If a field appears only for certain records, recheck the Tab order before continuing. A fixed mapping assumes the same stops on each form.</aside>
+<div class="actions"><a class="button" href="https://github.com/keswel/siftr/releases/download/v0.3.0/siftr-windows.zip">Download for Windows ↓</a><a href="index.html#guides">All guides →</a></div></main>
+<footer id="footer"><nav><a class="brand" href="index.html">siftr</a><a href="case-study.html">Case study</a><a href="https://pypi.org/project/siftr/">Python package</a><a href="https://github.com/keswel/siftr/issues">Report an issue</a><a href="https://github.com/keswel/siftr">GitHub ↗</a></nav></footer>
+<script src="site.js"></script>
+</body></html>

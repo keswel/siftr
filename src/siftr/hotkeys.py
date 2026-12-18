@@ -15,6 +15,10 @@ class TargetChanged(RuntimeError):
     """The destination is missing or lost focus."""
 
 
+class PasteCancelled(RuntimeError):
+    """The operator pressed Escape during playback."""
+
+
 def foreground():
     """Return the active window handle, class and caption on Windows."""
     from ctypes import wintypes
@@ -100,9 +104,16 @@ def listen(queue, *, target=None, colors=None, delay=0.05, show_overlay=True):
             return
         try:
             check = target.bind() if target else None
-            keyboard = DesktopKeyboard(verify=check)
+
+            def verify():
+                if keyboard_hook.cancelled():
+                    raise PasteCancelled("Escape pressed.")
+                if check:
+                    check()
+
+            keyboard = DesktopKeyboard(verify=verify)
             queue.paste(keyboard, block=keyboard_hook.input_blocked, delay=delay)
-        except (TargetChanged, KeyboardInputError, RecordError) as exc:
+        except (TargetChanged, KeyboardInputError, RecordError, PasteCancelled) as exc:
             message = f"Paste stopped: {exc} Check the current row before retrying."
             queue.report(message)
             if queue.overlay:

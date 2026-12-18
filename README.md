@@ -1,9 +1,55 @@
 # siftr
 
-Turn Python records into spreadsheet keystrokes. Define the columns once, then
-preview the exact keys before sending anything to a desktop application.
+Use siftr to fill Excel worksheets and desktop forms from CSV files or PDF invoices on Windows. Review the data, map fields to the destination's Tab order and press a hotkey to type. Python developers can build plugins and test the exact keystrokes without touching the keyboard.
+
+**[Download siftr for Windows](https://github.com/keswel/siftr/releases/download/v0.3.0/siftr-windows.zip)** · [Search the guides](https://keswel.github.io/siftr/) · [Python package](https://pypi.org/project/siftr/) · [Examples](https://github.com/keswel/siftr/tree/main/examples)
 
 ![siftr types item names into A and quantities into C, preserving existing categories in B.](https://raw.githubusercontent.com/keswel/siftr/main/docs/inventory.gif)
+
+## Try CSV to Excel in the Windows app
+
+1. Extract the ZIP and open `siftr.exe`. The download includes the examples and needs no Python setup.
+2. In a disposable desktop Excel workbook, put `Stationery` in B1 and `Paper` in B2. Leave A and C blank.
+3. Choose **Open CSV** and select `examples/inventory.csv`. Choose **Excel rows**. Set `item` to position 1 and `quantity` to 3. The gap skips column B. Set a field to 0 to omit it.
+4. Enter a distinctive part of the workbook title. Choose **Preview**. Check that the first line moves past B before entering 12.
+5. Choose **Arm hotkeys**, switch to the workbook and select A1. Press **Left Ctrl + Left Shift**. When typing finishes, choose **Disarm**.
+
+Check that Pencil and Notebook appear in A, 12 and 3 in C, and the two categories stay in B. If Enter moves differently in your workbook, adjust its navigation settings before using a larger batch.
+
+**Press Esc during playback to stop.** Inspect the current row before retrying. The app cannot undo text already entered. A title match identifies a window, but the operator must select the correct worksheet and starting cell. Use trusted files and check how Excel treats formulas, dates and leading zeros.
+
+[Follow the Excel guide](https://keswel.github.io/siftr/csv-to-excel.html) · [Reproduce the recorded inventory example](https://keswel.github.io/siftr/case-study.html)
+
+## Review a PDF invoice
+
+Windows OCR is on by default. Choose **Open invoice** and select `examples/invoice.pdf`. To read embedded PDF text instead, clear **Use local OCR** before opening the file. Recognition uses Windows language support. Check the original PDF against each proposed value, correct mistakes and finish mapping the fields before ticking the review checkbox.
+
+The parser looks for English field labels and a positive USD total. Check the vendor, invoice number, issue date, due date and total. In the sample, the invoice number is `INV-2048` and the total is `324.00`. The first line of `examples/invoice.csv` shows the expected values.
+
+[Review an invoice step by step](https://keswel.github.io/siftr/invoice-pdf.html)
+
+## Fill a legacy form
+
+Open `examples/legacy_form.csv` and choose **Form**. Map the ticket, device and issue to the order you reach them with Tab. Each hotkey press fills one record and leaves the last field active. Check the form, submit it yourself and focus the first field of a new form before continuing.
+
+[Map a form by Tab order](https://keswel.github.io/siftr/forms.html)
+
+## Run the desktop app from Python
+
+On Windows, install the studio extra and start the app.
+
+```sh
+python -m pip install "siftr[studio]"
+python -m siftr.studio
+```
+
+The Python files in the [examples folder](https://github.com/keswel/siftr/tree/main/examples) read their adjacent sample CSVs. Run these commands from the extracted ZIP or a checkout with siftr installed. All three previews print the keys instead of sending them.
+
+```sh
+python examples/inventory.py
+python examples/invoice.py
+python examples/legacy_form.py
+```
 
 ## Preview two inventory rows
 
@@ -103,7 +149,7 @@ The example checks the Excel window class and a case-insensitive part of
 the title. Use a unique workbook name. The check cannot verify which sheet
 or cell you selected. If focus changes during a paste, check the current row
 before retrying. The queue keeps the unfinished row and those that follow.
-Physical keyboard input is blocked during playback.
+The listener blocks physical input during playback. Press Esc to stop.
 
 ## Fill one form at a time
 
@@ -148,7 +194,7 @@ Use `prepare_record(record, flagged, ui)` to enrich a record or return
 For a Windows application, wrap your input loop in
 `with listen(queue, target=WindowTarget("Work orders")):` after importing
 `listen` and `WindowTarget` from `siftr`. Always specify a target for live
-input. Only the Windows listener needs Tk and the keyboard extra.
+input. The default Windows listener uses Tk and the keyboard extra.
 Tests and recording work without a desktop.
 
 A plugin can describe editable data with

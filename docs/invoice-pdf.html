@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review an invoice PDF | siftr</title>
+<meta name="description" content="Check extracted invoice fields against the original PDF before entering them in Excel.">
+<link rel="canonical" href="https://keswel.github.io/siftr/invoice-pdf.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Review an invoice PDF | siftr">
+<meta property="og:description" content="Check extracted invoice fields against the original PDF before entering them in Excel.">
+<meta property="og:url" content="https://keswel.github.io/siftr/invoice-pdf.html">
+<meta property="og:image" content="https://keswel.github.io/siftr/inventory.gif">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header id="header"><nav><a class="brand" href="index.html">siftr</a><a href="index.html#guides">Guides</a><a href="index.html#compare">Compare</a><a href="https://github.com/keswel/siftr">GitHub ↗</a><div class="search"><input aria-label="Search documentation" placeholder="Search docs" type="search" autocomplete="off" aria-controls="hits"><div id="hits" aria-live="polite"></div></div></nav></header>
+<main class="article">
+<p class="eyebrow">Desktop guide</p>
+<h1>Review an invoice PDF</h1><p class="lead">Check extracted invoice fields against the original PDF before entering them in Excel.</p>
+<h2>1. Start with a readable invoice</h2><p>Use a labeled English-language USD invoice and a blank test workbook. In siftr, choose <strong>Open invoice</strong> and select a local PDF. <strong>Use local OCR</strong> starts checked. Windows reads the page images locally, including scans. For a PDF with selectable text, uncheck this option <strong>before opening</strong> the file to use embedded text instead.</p>
+<h2>2. Compare the table with the PDF</h2><p>Check the vendor, invoice number, invoice date, due date and total. Use <code>YYYY-MM-DD</code> for dates and a positive total with two decimal places, such as <code>108.00</code>. Double-click to correct mistakes in the table. Tick <strong>I checked the invoice fields against the original PDF</strong> after verifying the values.</p>
+<aside>For a subtotal of 100 and tax of 8, check that the extracted total is 108. Compare the currency and any credits with the PDF. A previous balance can make the amount due different from the invoice total.</aside>
+<h2>3. Match the workbook</h2><p>Choose <strong>Excel rows</strong>. Set each field’s destination position to match the workbook. Leave gaps for columns containing formulas. Format the invoice number column as Text in Excel if leading zeros matter.</p>
+<h2>4. Transfer the reviewed values</h2><p>Enter a distinctive part of the workbook title. Choose <strong>Preview</strong> and check field order. Click <strong>Arm hotkeys</strong>. Switch to the target window, select the starting field, and press <kbd>Left Ctrl</kbd> + <kbd>Left Shift</kbd>. Press <kbd>Esc</kbd> to interrupt playback. Choose <strong>Disarm</strong> when finished. Compare the saved cells with the invoice again before using the figures.</p>
+<div class="actions"><a class="button" href="https://github.com/keswel/siftr/releases/download/v0.3.0/siftr-windows.zip">Download for Windows ↓</a><a href="index.html#guides">All guides →</a></div></main>
+<footer id="footer"><nav><a class="brand" href="index.html">siftr</a><a href="case-study.html">Case study</a><a href="https://pypi.org/project/siftr/">Python package</a><a href="https://github.com/keswel/siftr/issues">Report an issue</a><a href="https://github.com/keswel/siftr">GitHub ↗</a></nav></footer>
+<script src="site.js"></script>
+</body></html>

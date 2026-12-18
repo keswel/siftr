@@ -4,11 +4,11 @@ build-backend = "hatchling.build"
 
 [project]
 name = "siftr"
-version = "0.2.0"
+version = "0.3.0"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{name = "keswel"}]
-description = "Turn Python records into testable spreadsheet keystrokes."
+description = "Map CSV files and PDF invoices to desktop forms and spreadsheets with reviewable keyboard automation."
 readme = "README.md"
 requires-python = ">=3.10"
 classifiers = [
@@ -17,16 +17,29 @@ classifiers = [
   "Topic :: Office/Business :: Financial :: Spreadsheet",
 ]
 
+[project.gui-scripts]
+siftr = "siftr.studio:main"
+
 [project.urls]
+Documentation = "https://keswel.github.io/siftr/"
 Source = "https://github.com/keswel/siftr"
 Issues = "https://github.com/keswel/siftr/issues"
 
 [project.optional-dependencies]
+studio = [
+  "PySide6-Essentials>=6.8,<7", "pynput>=1.7.7,<2", "pypdf>=6,<8", "pypdfium2>=5,<6",
+  "winrt-Windows.Media.Ocr; sys_platform == 'win32'",
+  "winrt-Windows.Graphics.Imaging; sys_platform == 'win32'",
+  "winrt-Windows.Globalization; sys_platform == 'win32'",
+  "winrt-Windows.Foundation; sys_platform == 'win32'",
+  "winrt-Windows.Foundation.Collections; sys_platform == 'win32'",
+  "winrt-Windows.Storage.Streams; sys_platform == 'win32'",
+]
 keyboard = ["pynput>=1.7.7,<2"]
 qt = ["PySide6-Essentials>=6.6,<7"]
 
 [tool.hatch.build.targets.sdist]
-include = ["/src/siftr/*.py", "/tests/*.py", "/README.md", "/pyproject.toml", "/LICENSE"]
+include = ["/examples/*.pdf", "/examples/*.csv", "/examples/*.py", "/src/siftr/*.py", "/tests/*.py", "/README.md", "/pyproject.toml", "/LICENSE"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/siftr"]
