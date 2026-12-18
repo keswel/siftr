@@ -11,6 +11,11 @@ def check():
     window = Studio()
     window.sample()
     window.plan()
+    window.title.setText("siftr smoke test destination")
+    window.activate()
+    if window.queue is None:
+        return 3
+    window.disarm()
     path = Path(sys.executable).parent / "examples" / "invoice.pdf"
     for mode in (window.ocr.isChecked(), False):
         window.ocr.setChecked(mode)

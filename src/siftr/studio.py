@@ -7,6 +7,13 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
 from pathlib import Path
 
+if sys.platform == "win32":
+    # Load six.moves before Qt installs its module introspection hook.
+    try:
+        import pynput.keyboard  # noqa: F401
+    except ImportError:
+        pass
+
 from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtWidgets import (
     QAbstractItemView,
