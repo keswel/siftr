@@ -1,7 +1,7 @@
 $ErrorActionPreference = "Stop"
 $env:PYTHONPATH = "src"
 $dest = "dist/windows"
-.venv/Scripts/python.exe -m PyInstaller --clean --noconfirm --onefile --windowed --name siftr --specpath .local --distpath $dest --workpath build/windows --paths src --collect-all winrt --collect-all pypdfium2 --collect-all pypdfium2_raw --hidden-import pynput.keyboard._win32 --hidden-import pynput.mouse._win32 tools/run-studio.py
+.venv/Scripts/python.exe -m PyInstaller --runtime-hook tools/preload-keyboard.py --noconfirm --onefile --windowed --name siftr --specpath .local --distpath $dest --workpath build/windows --paths src --collect-all winrt --collect-all pypdfium2 --collect-all pypdfium2_raw --hidden-import pynput.keyboard._win32 --hidden-import pynput.mouse._win32 tools/run-studio.py
 if ($LASTEXITCODE) { throw "Packaging failed" }
 New-Item -ItemType Directory -Force "$dest/examples" | Out-Null
 Copy-Item examples/*.csv,examples/*.pdf,examples/*.py "$dest/examples"
